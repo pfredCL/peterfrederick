@@ -103,7 +103,7 @@ var Model = (function () {
     return Math.floor(s / 3600) + " h" + (m ? " " + m + " min" : "");
   }
 
-  // Under a started flight on the organiser page: "2 min 5 s after 7:15".
+  // Under a started flight on the organizer page: "2 min 5 s after 7:15".
   function startNote(flight) {
     const diff = flight.start - atMinutes(flight.start, flight.minutes);
     if (Math.abs(diff) < 1000) return "Right on " + flight.label;
@@ -153,7 +153,7 @@ var Model = (function () {
 
   // Rows from the Competitors tab, as display text ({ row, name, number, flight, nontrad, id }),
   // -> the competitors the timer can use, plus plain-sentence issues for the rows it can't.
-  function normaliseRoster(rows) {
+  function normalizeRoster(rows) {
     const competitors = [];
     const issues = [];
     const rowsByNumber = Object.create(null);
@@ -221,7 +221,7 @@ var Model = (function () {
 
   // ---- The race ----
 
-  // Competitors (from normaliseRoster) + events -> everything the screens show.
+  // Competitors (from normalizeRoster) + events -> everything the screens show.
   function compute(competitors, events, now) {
     const r = resolve(events);
     const byId = Object.create(null);
@@ -329,7 +329,7 @@ var Model = (function () {
 
   // Raw Competitors rows + events -> the view, with roster problems listed first.
   function buildView(rows, events, now) {
-    const roster = normaliseRoster(rows);
+    const roster = normalizeRoster(rows);
     const view = compute(roster.competitors, events, now);
     view.issues = roster.issues.concat(view.issues);
     return view;
@@ -403,7 +403,7 @@ var Model = (function () {
     ERG_ERRORS, STATION_NAMES,
     formatTenths, formatClock, parseFlight, atMinutes, parseTimeOfDay, durationText, startNote, dueNote,
     ergEntry, tenthsToDigits, ergOutsideMessage,
-    normaliseRoster, resolve, compute, buildView, rank,
+    normalizeRoster, resolve, compute, buildView, rank,
     groupByFlight, waitingForErg, ergEntered, nameCandidates, unnamedTaps, namedTaps, bestOffset,
   };
 

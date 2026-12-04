@@ -136,7 +136,7 @@ function removeDemo_() {
   const comp = tab(TABS.competitors);
   const last = comp.getLastRow();
   const rows = last < 2 ? [] : comp.getRange(2, 1, last - 1, COMPETITOR_HEADERS.length).getDisplayValues();
-  // From the bottom up, a block of neighbouring rows at a time, so the rows above keep their numbers.
+  // From the bottom up, a block of neighboring rows at a time, so the rows above keep their numbers.
   let i = rows.length - 1;
   while (i >= 0) {
     if (!isDemo(rows[i][5])) { i--; continue; }

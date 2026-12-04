@@ -109,7 +109,7 @@ var UI = (function () {
 
   // Page start-up: check config and PIN, wire notices, re-render on every change, start syncing.
   // The start page must not call boot(): it redirects there when there is no PIN.
-  // opts.next: "organiser" or "results", so the start page knows where to come back to.
+  // opts.next: "organizer" or "results", so the start page knows where to come back to.
   function boot(render, opts) {
     opts = opts || {};
     if (!window.CONFIG || !CONFIG.apiUrl) {

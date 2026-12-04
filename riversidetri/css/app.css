@@ -27,7 +27,7 @@ button, input { font: inherit; color: inherit; }
 }
 :is(button, input, a):focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
 
-/* Text inside a box is trimmed to cap height and baseline so it centres optically. */
+/* Text inside a box is trimmed to cap height and baseline so it centers optically. */
 .topbar h1, .sync span, .button > span, .record > span, .row > .bib, .row > .main > *, .row > .time,
 .row > .aside-col, .choice-text > * { text-box: trim-both cap alphabetic; }
 
@@ -162,7 +162,7 @@ button.row:active:not(:disabled) { background: var(--rule); }
 .record .what { font-size: var(--text-20); line-height: var(--leading-20); font-weight: var(--weight-strong); }
 .record .clock { font-size: var(--text-32); line-height: var(--leading-32); font-variant-numeric: tabular-nums; }
 .record:active { background: var(--accent-pressed); }
-/* Only a tap or click moves a button. A keyboard press changes the colour at once and moves nothing. */
+/* Only a tap or click moves a button. A keyboard press changes the color at once and moves nothing. */
 :is(.button, .record):active:not(:disabled):not(:focus-visible) { transform: scale(var(--press-scale)); }
 :is(.button, .record):focus-visible { transition: none; }
 
@@ -243,7 +243,7 @@ button.row:active:not(:disabled) { background: var(--rule); }
 }
 .flight h3 { font-size: var(--text-20); line-height: var(--leading-20); font-weight: var(--weight-strong); }
 .flight .stack { display: grid; gap: var(--space-1); }
-/* Each line after the first is a note: smaller and grey. */
+/* Each line after the first is a note: smaller and gray. */
 .flight .stack > span:not(:first-child) { font-size: var(--text-14); line-height: var(--leading-14); color: var(--ink-muted); }
 .flight .actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4); }
 @media (max-width: 40rem) {

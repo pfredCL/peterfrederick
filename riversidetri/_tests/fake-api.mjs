@@ -40,7 +40,7 @@ export function createFakeApi({ rows }) {
     let body;
     try { body = JSON.parse(route.request().postData() || ""); } catch { body = null; }
     if (!body || typeof body !== "object") return reply({ ok: false, error: "bad-request", message: "That request couldn't be read." });
-    if (String(body.pin || "") !== PIN) return reply({ ok: false, error: "pin", message: "That PIN didn't work. Check it with the race organiser." });
+    if (String(body.pin || "") !== PIN) return reply({ ok: false, error: "pin", message: "That PIN didn't work. Check it with the race organizer." });
     const year = body.year === undefined || body.year === null ? "" : String(body.year);
     if (!/^2\d{3}$/.test(year)) return reply({ ok: false, error: "bad-request", message: "This page is out of date. Reload it." });
     const serverTime = Date.now();

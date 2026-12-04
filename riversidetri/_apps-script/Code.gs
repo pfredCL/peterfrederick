@@ -25,7 +25,7 @@ function doPost(e) {
   }
   const pin = PropertiesService.getScriptProperties().getProperty("PIN");
   if (!pin || String(body.pin || "") !== pin) {
-    return reply({ ok: false, error: "pin", message: "That PIN didn't work. Check it with the race organiser." });
+    return reply({ ok: false, error: "pin", message: "That PIN didn't work. Check it with the race organizer." });
   }
   // Every request says which year it is for, so an old page can't write into the wrong year.
   const year = body.year === undefined || body.year === null ? "" : String(body.year);

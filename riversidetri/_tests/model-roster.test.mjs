@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import Model from "../js/model.js";
 
-test("normaliseRoster reads rows as typed and skips blank ones", () => {
-  const { competitors, issues } = Model.normaliseRoster([
+test("normalizeRoster reads rows as typed and skips blank ones", () => {
+  const { competitors, issues } = Model.normalizeRoster([
     { row: 2, name: "Dana Price", number: "8", flight: "8:10", nontrad: "", id: "c1" },
     { row: 3, name: "", number: "", flight: "", nontrad: "", id: "" },
     { row: 4, name: " Blair Nolan ", number: "", flight: "7:15:00", nontrad: "Yes", id: "c2" },
@@ -15,8 +15,8 @@ test("normaliseRoster reads rows as typed and skips blank ones", () => {
   ]);
 });
 
-test("normaliseRoster explains the rows it can't use", () => {
-  const { competitors, issues } = Model.normaliseRoster([
+test("normalizeRoster explains the rows it can't use", () => {
+  const { competitors, issues } = Model.normalizeRoster([
     { row: 2, name: "", number: "8", flight: "8:10", nontrad: "", id: "" },
     { row: 3, name: "Sam Carter", number: "12", flight: "8.10", nontrad: "", id: "c3" },
     { row: 4, name: "Jamie Lowe", number: "12", flight: "8:10", nontrad: "", id: "c4" },
@@ -34,12 +34,12 @@ test("normaliseRoster explains the rows it can't use", () => {
 });
 
 test("a missing flight is called out", () => {
-  const { issues } = Model.normaliseRoster([{ row: 7, name: "Riley Grant", number: "", flight: "", nontrad: "", id: "c7" }]);
+  const { issues } = Model.normalizeRoster([{ row: 7, name: "Riley Grant", number: "", flight: "", nontrad: "", id: "c7" }]);
   assert.deepEqual(issues.map((i) => i.text), ["Row 7 of Competitors has no flight. Type one, like 8:10."]);
 });
 
 test("a number used on three rows lists them all", () => {
   const r = (n, id) => ({ row: n, name: "P" + n, number: "12", flight: "8:10", nontrad: "", id });
-  const { issues } = Model.normaliseRoster([r(3, "a"), r(4, "b"), r(9, "c")]);
+  const { issues } = Model.normalizeRoster([r(3, "a"), r(4, "b"), r(9, "c")]);
   assert.deepEqual(issues.map((i) => i.text), ["Number 12 is used more than once in Competitors (rows 3, 4 and 9). Give each person their own number."]);
 });

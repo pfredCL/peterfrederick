@@ -493,7 +493,7 @@ const demoView = (w) => {
   return Model.buildView(s.competitors.filter((c) => c.id.startsWith("demo-")), s.events, Date.now());
 };
 
-test("populate adds made-up people at every stage of the race, with nothing for the organiser to fix", () => {
+test("populate adds made-up people at every stage of the race, with nothing for the organizer to fix", () => {
   const w = makeWorld();
   w.ctx.populate();
   const s = w.authed({ action: "state", year: YEAR }).state;

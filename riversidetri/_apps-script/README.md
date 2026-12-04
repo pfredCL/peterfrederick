@@ -77,7 +77,7 @@ doesn't remove the made-up people from Competitors; `clear` does.
 
 ## If something goes wrong
 
-- If Run says authorisation is required, run `setup` again and approve the permission screen. On "Google hasn't
+- If Run says authorization is required, run `setup` again and approve the permission screen. On "Google hasn't
   verified this app", choose Advanced, then go to the project.
 - If the phones say the PIN didn't work, check the script property `PIN` has no spaces.
 - If the Events tab is ever deleted or rebuilt, run setup again.

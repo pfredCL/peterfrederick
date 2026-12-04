@@ -1,4 +1,4 @@
-/* Organiser page (laptop): start flights, see what needs attention, fix anyone's times. */
+/* Organizer page (laptop): start flights, see what needs attention, fix anyone's times. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -20,7 +20,7 @@
   let flushTimer = null;
 
   $("race-name").textContent = CONFIG.race.name + " " + CONFIG.race.year;
-  const store = UI.boot(render, { next: "organiser" });
+  const store = UI.boot(render, { next: "organizer" });
   if (!store) return;
   render();
   const main = document.querySelector("main");

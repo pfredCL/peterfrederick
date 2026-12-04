@@ -1,5 +1,5 @@
 /* Riverside Tri-Wrathlon timer: design tokens.
-   Components use these and nothing else: no literal colours or sizes.
+   Components use these and nothing else: no literal colors or sizes.
    Light is the default; dark follows the phone's setting, or [data-theme] forces one. */
 
 :root {
@@ -8,7 +8,7 @@
      family with font-variant-numeric: tabular-nums, so columns line up. */
   --font-ui: "Overpass", system-ui, sans-serif;
   /* Overpass sits a few pixels high in its line box. Text inside a box (inputs, buttons,
-     tinted rows) uses text-box: trim-both cap alphabetic so it centres optically. */
+     tinted rows) uses text-box: trim-both cap alphabetic so it centers optically. */
   /* Native inputs can't be trimmed, so their text is nudged down by this much top padding
      instead (it moves the text down by half of it, about 2px at 16px). */
   --input-nudge: 0.25em;
@@ -42,7 +42,7 @@
   --tap-min: 3rem;          /* 48px: smallest touch target */
   --tap-primary: 7rem;      /* 112px: the record button on a station */
   --measure-phone: 30rem;   /* station screens never get wider than this */
-  --measure-laptop: 64rem;  /* organiser page */
+  --measure-laptop: 64rem;  /* organizer page */
   --measure-results: 42rem; /* results page: tables 624px wide, so the emailed screenshot crops cleanly */
   --col-time: 6.5rem;       /* a time column in the results tables */
   --crest-phone: 2rem;      /* the club crest beside a phone page's title */
@@ -120,6 +120,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --press-scale: 1;     /* colour changes stay, movement goes */
+    --press-scale: 1;     /* color changes stay, movement goes */
   }
 }

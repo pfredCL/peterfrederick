@@ -1,6 +1,6 @@
 import { test, expect, seedRace } from "./fixtures.mjs";
 
-const PAGES = ["index.html?change=1", "erg.html", "entrance.html", "exit.html", "organiser.html", "results.html"];
+const PAGES = ["index.html?change=1", "erg.html", "entrance.html", "exit.html", "organizer.html", "results.html"];
 
 for (const scheme of ["light", "dark"]) {
   for (const path of PAGES) {

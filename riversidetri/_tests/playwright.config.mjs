@@ -13,7 +13,7 @@ export default defineConfig({
     },
     {
       name: "laptop",
-      testMatch: /(organiser|results|a11y|screens)\.spec\.mjs/,
+      testMatch: /(organizer|results|a11y|screens)\.spec\.mjs/,
       use: { browserName: "chromium", viewport: { width: 1280, height: 800 } },
     },
   ],

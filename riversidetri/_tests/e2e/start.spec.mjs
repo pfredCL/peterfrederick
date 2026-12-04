@@ -5,7 +5,7 @@ test("a wrong PIN explains; the right one opens the chosen station and is rememb
   await app.getByText("Stadium entrance", { exact: true }).click();
   await app.getByLabel("PIN").fill("9999");
   await app.getByRole("button", { name: "Open stadium entrance" }).click();
-  await expect(app.getByText("That PIN didn't work. Check it with the race organiser.")).toBeVisible();
+  await expect(app.getByText("That PIN didn't work. Check it with the race organizer.")).toBeVisible();
   await app.getByLabel("PIN").fill(PIN);
   await app.getByRole("button", { name: "Open stadium entrance" }).click();
   await expect(app).toHaveURL(/entrance\.html$/);
@@ -27,10 +27,10 @@ test("change=1 shows the choices again, with the current station picked", async 
   await expect(signedIn.getByRole("button", { name: "Open stadium exit" })).toBeVisible();
 });
 
-test("?next=organiser hides the station question and labels the button", async ({ app }) => {
-  await app.goto("/index.html?next=organiser");
+test("?next=organizer hides the station question and labels the button", async ({ app }) => {
+  await app.goto("/index.html?next=organizer");
   await expect(app.getByText("Which station are you at?")).toBeHidden();
-  await expect(app.getByRole("button", { name: "Open the organiser page" })).toBeVisible();
+  await expect(app.getByRole("button", { name: "Open the organizer page" })).toBeVisible();
 });
 
 test("?pin=changed asks for the new PIN", async ({ app }) => {
@@ -43,7 +43,7 @@ test("a wrong PIN keeps focus on the PIN field, marked invalid, inside an alert"
   await app.getByText("Stadium entrance", { exact: true }).click();
   await app.getByLabel("PIN").fill("9999");
   await app.getByRole("button", { name: "Open stadium entrance" }).click();
-  const msg = app.getByText("That PIN didn't work. Check it with the race organiser.");
+  const msg = app.getByText("That PIN didn't work. Check it with the race organizer.");
   await expect(msg).toBeVisible();
   await expect(app.locator("#pin")).toBeFocused();
   await expect(app.locator("#pin")).toHaveAttribute("aria-invalid", "true");
@@ -62,7 +62,7 @@ test("?next=constructor is ignored like no next", async ({ app }) => {
   await expect(app.getByText("Which station are you at?")).toBeVisible();
 });
 
-test("the title names the race year, like the organiser and results pages", async ({ app }) => {
+test("the title names the race year, like the organizer and results pages", async ({ app }) => {
   await app.goto("/index.html");
   await expect(app.getByRole("heading", { level: 1 })).toHaveText("RBC Tri-Wrathlon 2026");
 });

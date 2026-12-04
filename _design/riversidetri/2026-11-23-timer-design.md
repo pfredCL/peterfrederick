@@ -1,7 +1,7 @@
 # Tri-Wrathlon timer: design spec
 
 Status: approved design, ready for an implementation plan. Written 23 November 2026.
-Race day: **Saturday 5 December 2026**, flights at 7:15 and 8:10.
+Race day: **Saturday, December 5 2026**, flights at 7:15 and 8:10.
 Branch: `riversidetri` in `pfredCL/peterfrederick`. Published at `peterfrederick.com/riversidetri/`.
 
 Companion files in this folder: `tokens.css` (design tokens, approved), `tokens.html` (token sheet),
@@ -19,14 +19,14 @@ around the Charles, then Harvard Stadium.
 | Erg volunteer | own phone, in the boathouse | types each rower's time from the monitor |
 | Stadium entrance volunteer | own phone | taps when each runner arrives, then names the tap |
 | Stadium exit volunteer | own phone | taps when each runner finishes, then names the tap |
-| Organiser | laptop at the boat club | starts each flight, fixes mistakes, screenshots the results for the email |
+| Organizer | laptop at the boat club | starts each flight, fixes mistakes, screenshots the results for the email |
 
 Used once a year, for about four hours. No spectators. Competitors are known by name; numbers written on
 hands are a backup.
 
 ## 2. Timing rules
 
-- **T₀** is the moment the organiser presses "Start flight" for that competitor's flight (flights rarely
+- **T₀** is the moment the organizer presses "Start flight" for that competitor's flight (flights rarely
   start on time, so the schedule is never used for timing).
 - **Erg** is the time typed from the monitor.
 - **Arrival** is the entrance tap named for that competitor; **finish** is the exit tap named for them.
@@ -74,7 +74,7 @@ riversidetri/
   erg.html
   entrance.html         \ both run js/stadium.js
   exit.html             /
-  organiser.html
+  organizer.html
   results.html
   css/tokens.css        copied from _design/riversidetri/tokens.css
   css/app.css           components, built from tokens only
@@ -84,7 +84,7 @@ riversidetri/
   js/store.js           local state, write queue, sync loop, clock offset
   js/time-entry.js      the 00:00.0 field
   js/ui.js              small DOM helpers and the Lucide icons in use
-  js/erg.js, js/stadium.js, js/organiser.js, js/results.js, js/start.js
+  js/erg.js, js/stadium.js, js/organizer.js, js/results.js, js/start.js
   _apps-script/         Code.gs and a copy of model.js; pasted into the Apps Script editor
   _tests/               Node and Playwright tests, package.json (underscore: not published)
 ```
@@ -107,7 +107,7 @@ the script-only tabs and adds a "Tri-Wrathlon" menu:
   Events rows, rebuilds that year's Results and refuses any event made before that moment for that year.
   It does nothing for a year with no events, so a year typed into Results by hand can't be wiped.
 
-**Competitors** — the organiser fills this in before race day and adds late entries here. One row per
+**Competitors** — the organizer fills this in before race day and adds late entries here. One row per
 person per year: someone who races two years has two rows.
 
 | Year | Name | Number | Flight | Non-traditional | ID |
@@ -180,7 +180,7 @@ response  { "ok": false, "error": "pin" | "bad-request" | "server", "message": "
 - `state` is cached per year with Apps Script's CacheService for up to 60 seconds. Any write clears it, and an
   `onEdit` trigger clears it whenever someone edits the Sheet by hand, so edits to Competitors show up on
   the next refresh.
-- The same PIN opens the stations, the organiser page and the results page.
+- The same PIN opens the stations, the organizer page and the results page.
 
 ## 6. Sync, refresh, offline and clocks
 
@@ -212,8 +212,8 @@ pop-ups or second pages for input.
 
 ### Start (`index.html`)
 Choose the station (erg, stadium entrance, stadium exit), enter the PIN, open the station. The phone
-remembers both; the next visit goes straight to the station. Links to the organiser page and results.
-Wrong PIN: "That PIN didn't work. Check it with the race organiser."
+remembers both; the next visit goes straight to the station. Links to the organizer page and results.
+Wrong PIN: "That PIN didn't work. Check it with the race organizer."
 
 ### Erg (`erg.html`)
 - Search (name or number), then **Waiting for a time**: everyone without an erg time, grouped by flight,
@@ -242,7 +242,7 @@ Wrong PIN: "That PIN didn't work. Check it with the race organiser."
 - **Arrived** / **Finished**: the latest three, newest first, with "Show all". Tapping one opens it with
   "Change name" and "Delete this time" (asks first).
 
-### Organiser (`organiser.html`, laptop)
+### Organizer (`organizer.html`, laptop)
 - **Flights**: each flight with its head count. Before starting: "Start 8:10 flight" (primary). After:
   "Started at 7:17:05, 2 min 5 s after 7:15" and "Change start time" (opens an h:mm:ss field in place).
 - **Needs attention**, in plain sentences, each with the action that fixes it:
@@ -256,7 +256,7 @@ Wrong PIN: "That PIN didn't work. Check it with the race organiser."
 - No "add person": competitors are added in the Sheet.
 
 ### Results (`results.html`, laptop, built to be screenshotted)
-"RBC Tri-Wrathlon 2026", "Saturday 5 December", the finisher count, the **Overall** table, then
+"RBC Tri-Wrathlon 2026", "Saturday, December 5", the finisher count, the **Overall** table, then
 **Non-traditional** with the footnote. During the race it shows finishers so far.
 
 ### States on every screen
@@ -285,9 +285,9 @@ On the server: event shape only (section 5).
 
 ## 9. Design rules (from the brief)
 
-- Components use tokens only. One accent (the crest's blue) on white and neutral greys, light and dark (dark
+- Components use tokens only. One accent (the crest's blue) on white and neutral grays, light and dark (dark
   follows the phone). Overpass at 400 and 600 only, tabular figures for every number. Nothing under 12px.
-- Text in boxes is trimmed (`text-box: trim-both cap alphabetic`) so it centres; native inputs use
+- Text in boxes is trimmed (`text-box: trim-both cap alphabetic`) so it centers; native inputs use
   `--input-nudge`. Firefox doesn't support the trim yet and shows text about 3px high: accepted.
 - Lucide icons at a 2px stroke, 16/20/24px. No emoji, illustrations, gradients, glass, pill badges,
   uppercase letter-spaced labels or weights of 700 and up.
@@ -309,7 +309,7 @@ These replace the "warm neutrals" and "printed-results paper" above. Chosen from
   light ones. The home-screen icon is the crest on plain white (180px). Chosen 24 November over the bare crest
   (lost on dark tab bars) and the shield alone (drops the oars).
 - **Less helper text.** Gone: the three station descriptions and the PIN hint on the start page; the two
-  section hints on the organiser page ("Start each flight when…", "Click a name to fix a time."); the
+  section hints on the organizer page ("Start each flight when…", "Click a name to fix a time."); the
   "Right on 7:15" note when a flight starts on time (a late or early start still says how far off it was);
   the second sentence of the empty Needs attention ("Nothing needs attention." stays). Kept: "Tap who it was",
   "Record a time first, then tap who it was." and the hint under the erg time field.
@@ -324,6 +324,12 @@ These replace the "warm neutrals" and "printed-results paper" above. Chosen from
   emailed screenshot has no gap between names and times. On a phone the tables stay 624px and scroll sideways.
 - **The stadium exit's count is the people in the stadium only**, not those listed under "Not recorded at the
   entrance".
+
+### Decision, 4 December 2026
+
+- **American English throughout the site:** organizer (the page is now `organizer.html`; `organiser.html`
+  only forwards there, for old bookmarks), color, gray, center. The date reads "Saturday, December 5", and the
+  results line is "Saturday, December 5 · 11 finishers" (a comma there would read as a list of numbers).
 
 ## 10. Testing
 

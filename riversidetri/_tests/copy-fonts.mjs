@@ -1,4 +1,4 @@
-// Copies the two Overpass weights the app uses, and the font licence, from Fontsource into riversidetri/fonts.
+// Copies the two Overpass weights the app uses, and the font license, from Fontsource into riversidetri/fonts.
 import { copyFileSync, mkdirSync } from "node:fs";
 
 const from = new URL("./node_modules/@fontsource/overpass/", import.meta.url);

@@ -5,7 +5,7 @@
   $("race-name").textContent = CONFIG.race.name + " " + CONFIG.race.year;
   const PAGES = { erg: "erg.html", entrance: "entrance.html", exit: "exit.html" };
   const NAMES = { erg: "erg", entrance: "stadium entrance", exit: "stadium exit" };
-  const DESK = { organiser: "organiser page", results: "results" };
+  const DESK = { organizer: "organizer page", results: "results" };
   const params = new URLSearchParams(location.search);
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const next = has(DESK, params.get("next")) ? params.get("next") : "";
@@ -58,7 +58,7 @@
     open.removeAttribute("aria-disabled");
     label();
     if (!r.ok) {
-      showError(r.reason === "pin" ? "That PIN didn't work. Check it with the race organiser." : "Can't reach the sheet. Check your signal and try again.", "pin");
+      showError(r.reason === "pin" ? "That PIN didn't work. Check it with the race organizer." : "Can't reach the sheet. Check your signal and try again.", "pin");
       return;
     }
     if (next) { location.replace(next + ".html"); return; }

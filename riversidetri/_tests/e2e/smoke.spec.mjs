@@ -26,7 +26,7 @@ test("the fake web app answers like the real one", async ({ app }) => {
 
 test("every page has the crest as its tab icon and home-screen icon", async ({ app }) => {
   await app.goto("/css/app.css");
-  for (const page of ["index", "erg", "entrance", "exit", "organiser", "results"]) {
+  for (const page of ["index", "erg", "entrance", "exit", "organizer", "results"]) {
     const html = await (await app.request.get("/" + page + ".html")).text();
     expect(html, page).toContain('<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">');
     expect(html, page).toContain('<link rel="apple-touch-icon" href="img/apple-touch-icon.png">');
