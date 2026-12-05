@@ -8,6 +8,8 @@
   let editDigits = "";     // what's typed in that row's erg field
   let editMsg = null;
   let confirmVoid = null;  // tap id waiting for a second click on "Delete time"
+  let tapTyped = {};       // station -> what's typed in the open row's arrival or finish field (absent until typed)
+  let tapMsg = null;       // { station, text } when a typed arrival or finish couldn't be saved
   let editingStart = null; // flight label whose start time is being changed
   let startText = "";      // what's typed in the start field, kept across re-renders
   let startMsg = null;
@@ -26,11 +28,17 @@
   const main = document.querySelector("main");
   main.addEventListener("click", onClick);
   main.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.target.id === "start-input") saveStart();
+    // Enter must not go on to press whichever button saving moves focus to (like "Use it").
+    if (e.key === "Enter" && e.target.id === "start-input") { e.preventDefault(); saveStart(); }
+    else if (e.key === "Enter" && e.target.dataset.tapInput) { e.preventDefault(); saveTap(e.target.dataset.tapInput); }
+    else if (e.key === "Escape" && e.target.dataset.tapInput) closeEdit();
     else if (e.key === "Escape" && editingStart && e.target.closest("#flights")) cancelStart();
     else if (e.key === "Escape" && undoing && e.target.closest("#flights")) keepStart();
   });
-  main.addEventListener("input", (e) => { if (e.target.id === "start-input") startText = e.target.value; });
+  main.addEventListener("input", (e) => {
+    if (e.target.id === "start-input") startText = e.target.value;
+    else if (e.target.dataset.tapInput) tapTyped[e.target.dataset.tapInput] = e.target.value;
+  });
   main.addEventListener("pointerdown", (e) => { pointers.add(e.pointerId); lastDownAt = performance.now(); });
   window.addEventListener("pointerup", released);
   window.addEventListener("pointercancel", released);
@@ -149,23 +157,35 @@
   }
 
   function editHtml(p) {
-    const tapLine = (label, part, time, tapId) => {
+    // Arrival and finish: a time of day that can be typed (to add a missed one or correct one), plus the tap's own buttons.
+    const tapLine = (station, label, part, time, tapId) => {
       const clock = time === null ? "" : Model.formatClock(time, true);
-      return '<div class="edit-line"><span class="edit-label">' + label + "</span>" + (time === null
-        ? '<span class="muted">None recorded</span>'
-        : '<span class="num">' + clock + "</span>" +
-          '<button type="button" class="button" data-unname="' + UI.esc(tapId) + '" aria-label="' + UI.esc("Remove the name from the " + part + " at " + clock) + '"><span>Remove name</span></button>' +
+      const id = "edit-" + station;
+      const err = tapMsg && tapMsg.station === station ? tapMsg.text : null;
+      return '<div class="edit-line' + (err ? " has-error" : "") + '"><label class="edit-label" for="' + id + '">' + label + "</label>" +
+        '<input class="text-input clock-input" id="' + id + '" data-tap-input="' + station + '" autocomplete="off" value="' + UI.esc(tapShown(station, time)) + '"' +
+        (err ? ' aria-invalid="true" aria-describedby="' + id + '-error"' : "") + ">" +
+        '<button type="button" class="button primary" data-tap-save="' + station + '"><span>Save ' + part + "</span></button>" + (time === null
+        ? (err ? "" : '<span class="muted">Like 9:50:00</span>')
+        : '<button type="button" class="button" data-unname="' + UI.esc(tapId) + '" aria-label="' + UI.esc("Remove the name from the " + part + " at " + clock) + '"><span>Remove name</span></button>' +
           (confirmVoid === tapId
             ? '<button type="button" class="button danger" data-void="' + UI.esc(tapId) + '" aria-label="' + UI.esc("Click again to delete the " + part + " time " + clock) + '"><span>Click again to delete</span></button>'
-            : '<button type="button" class="button danger" data-void-ask="' + UI.esc(tapId) + '" aria-label="' + UI.esc("Delete the " + part + " time " + clock) + '"><span>Delete time</span></button>')) + "</div>";
+            : '<button type="button" class="button danger" data-void-ask="' + UI.esc(tapId) + '" aria-label="' + UI.esc("Delete the " + part + " time " + clock) + '"><span>Delete time</span></button>')) +
+        (err ? UI.errorLine(err, id + "-error") : "") + "</div>";
     };
     return '<tr class="edit-row is-editing"><td></td><td colspan="7"><div class="edit">' +
       '<div class="edit-line' + (editMsg ? " has-error" : "") + '"><span class="edit-label">Erg</span>' +
       TimeEntry.html("edit-erg", "Erg time for " + UI.esc(p.name), editDigits, editMsg ? "edit-erg-error" : "") +
       '<button type="button" class="button primary" data-erg-save><span>Save erg time</span></button>' +
       (editMsg ? UI.errorLine(editMsg, "edit-erg-error") : "") + "</div>" +
-      tapLine("Arrival", "arrival", p.arrival, p.arrivalTapId) + tapLine("Finish", "finish", p.finish, p.finishTapId) +
+      tapLine("entrance", "Arrival", "arrival", p.arrival, p.arrivalTapId) + tapLine("exit", "Finish", "finish", p.finish, p.finishTapId) +
       '<div class="edit-line"><button type="button" class="link-button" data-edit-close>Close</button></div></div></td></tr>';
+  }
+
+  // What a time field shows: what was typed in it, else the recorded time to the second.
+  function tapShown(station, time) {
+    if (station in tapTyped) return tapTyped[station];
+    return time === null ? "" : Model.formatClock(time, false);
   }
 
   function focusName(id) { UI.focus('[data-edit="' + CSS.escape(id) + '"]'); }
@@ -181,6 +201,8 @@
     editing = id;
     editMsg = null;
     confirmVoid = null;
+    tapTyped = {};
+    tapMsg = null;
     editDigits = id && v.byId[id].erg !== null ? Model.tenthsToDigits(v.byId[id].erg) : "";
     render(true);
     if (entry) entry.focus();
@@ -271,6 +293,43 @@
     focusName(id);
   }
 
+  // A typed arrival or finish replaces the recorded one (or fills in a missed one) with a time named for this person.
+  function saveTap(station) {
+    const id = editing;
+    const p = store.view().byId[id];
+    if (!p) {
+      UI.announce("That flight or person is no longer in the start list.");
+      editing = null;
+      render(true);
+      return;
+    }
+    const key = station === "entrance" ? "arrival" : "finish";
+    const input = $("edit-" + station);
+    const typed = input ? input.value : tapShown(station, p[key]);
+    tapTyped[station] = typed;
+    const ms = Model.parseTimeOfDay(typed, p.start === null ? store.correctedNow() : p.start);
+    const problem = ms === null ? "Type the " + key + " time like 9:50:00."
+      : ms > store.correctedNow() ? "That's later than now. Type the " + key + " time like 9:50:00." : null;
+    if (problem) {
+      tapMsg = { station: station, text: problem };
+      render(true);
+      UI.focus("#edit-" + station);
+      return;
+    }
+    tapMsg = null;
+    delete tapTyped[station];
+    // Saving the time already shown (to the second) changes nothing, so the tenths it was recorded with stay.
+    if (p[key] === null || Model.formatClock(p[key], false) !== Model.formatClock(ms, false)) {
+      if (p[key] !== null) store.add({ type: "void", target: p[key + "TapId"] });
+      const tap = store.add({ type: "tap", station: station, time: ms, corrected: true });
+      store.add({ type: "name", target: tap.id, competitor: p.id });
+      UI.announce("Saved " + p.name + "'s " + key + " as " + Model.formatClock(ms, false) + ".");
+    }
+    confirmVoid = null;
+    render(true);
+    focusEditRow(id);
+  }
+
   function onClick(e) {
     const b = e.target.closest("button");
     if (!b) return;
@@ -326,9 +385,10 @@
       const row = document.querySelector('[data-edit="' + CSS.escape(d.fixPerson) + '"]');
       if (row) row.scrollIntoView({ block: "center" });
     } else if ("ergSave" in d) saveErg();
-    else if (d.unname) { store.add({ type: "name", target: d.unname, competitor: "" }); UI.announce("That time is back in Needs a name at the station."); render(true); focusEditRow(editing); }
+    else if (d.tapSave) saveTap(d.tapSave);
+    else if (d.unname) { store.add({ type: "name", target: d.unname, competitor: "" }); tapTyped = {}; tapMsg = null; UI.announce("That time is back in Needs a name at the station."); render(true); focusEditRow(editing); }
     else if (d.voidAsk) { confirmVoid = d.voidAsk; render(true); UI.focus('[data-void="' + CSS.escape(d.voidAsk) + '"]'); }
-    else if (d.void) { store.add({ type: "void", target: d.void }); confirmVoid = null; UI.announce("Deleted."); render(true); focusEditRow(editing); }
+    else if (d.void) { store.add({ type: "void", target: d.void }); confirmVoid = null; tapTyped = {}; tapMsg = null; UI.announce("Deleted."); render(true); focusEditRow(editing); }
     else if ("editClose" in d) closeEdit();
   }
 })();

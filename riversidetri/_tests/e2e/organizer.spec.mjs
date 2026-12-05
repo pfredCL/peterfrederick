@@ -165,3 +165,89 @@ test("the old organiser.html address goes to the organizer page", async ({ signe
   await expect(signedIn).toHaveURL(/\/organizer\.html$/);
   await expect(signedIn.getByRole("link", { name: "Organizer" })).toBeVisible();
 });
+
+// A time of day as typed on the organizer page, with am/pm so any hour reads one way.
+function typed(ms) {
+  const d = new Date(ms);
+  const h = d.getHours();
+  return (h % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0") + (h < 12 ? " am" : " pm");
+}
+
+test("a missed arrival can be typed in, and the total follows", async ({ signedIn, api }) => {
+  const ago = (min) => Date.now() - min * 60_000;
+  api.events.push(started("7:15", 80), event("erg", { competitor: "c0000003", value: "21267" }),
+    event("tap", { id: "t-out", station: "exit", time: ago(5) }), event("name", { target: "t-out", competitor: "c0000003" }));
+  await signedIn.goto("/organizer.html");
+  await expect(signedIn.locator("#issues")).toContainText("Sam Carter has finished but has no stadium arrival");
+  await signedIn.getByRole("button", { name: "Fix" }).click();
+  const at = Math.floor(ago(20) / 1000) * 1000;
+  await signedIn.getByLabel("Arrival", { exact: true }).fill(typed(at));
+  await signedIn.getByRole("button", { name: "Save arrival" }).click();
+  await expect(signedIn.getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(signedIn.locator("#issues")).toContainText("Nothing needs attention");
+  const row = signedIn.locator("tr", { has: signedIn.getByRole("button", { name: "Sam Carter" }) });
+  await expect(row).toContainText("Finished");
+  await expect(row.locator("td.strong")).not.toBeEmpty();
+  await expect.poll(() => api.events.filter((e) => e.type === "tap" && e.station === "entrance").map((e) => e.time)).toEqual([at]);
+  const tap = api.events.find((e) => e.type === "tap" && e.station === "entrance");
+  await expect.poll(() => api.events.some((e) => e.type === "name" && e.target === tap.id && e.competitor === "c0000003")).toBe(true);
+});
+
+test("a finish can be corrected by typing it, and saving it unchanged adds nothing", async ({ signedIn, api }) => {
+  const ago = (min) => Date.now() - min * 60_000;
+  const old = ago(5);
+  api.events.push(started("8:10", 80), event("erg", { competitor: "c0000001", value: "22960" }),
+    event("tap", { id: "t-in", station: "entrance", time: ago(20) }), event("name", { target: "t-in", competitor: "c0000001" }),
+    event("tap", { id: "t-out", station: "exit", time: old }), event("name", { target: "t-out", competitor: "c0000001" }));
+  await signedIn.goto("/organizer.html");
+  await signedIn.getByRole("button", { name: "Dana Price" }).click();
+  const field = signedIn.getByLabel("Finish", { exact: true });
+  const shown = await field.inputValue();
+  expect(shown).toMatch(/^\d{1,2}:\d\d:\d\d$/);
+  const count = api.events.length;
+  await signedIn.getByRole("button", { name: "Save finish" }).click();
+  await signedIn.waitForTimeout(500);
+  expect(api.events.length).toBe(count);
+  const at = Math.floor(ago(3) / 1000) * 1000;
+  await field.fill(typed(at));
+  await field.press("Enter");
+  await expect.poll(() => api.events.some((e) => e.type === "void" && e.target === "t-out")).toBe(true);
+  await expect.poll(() => api.events.filter((e) => e.type === "tap" && e.station === "exit" && e.id !== "t-out").map((e) => e.time)).toEqual([at]);
+  await expect(signedIn.getByLabel("Finish", { exact: true })).toHaveValue(typed(at).replace(/ [ap]m$/, ""));
+  await expect(signedIn.locator("#issues")).toContainText("Nothing needs attention");
+});
+
+test("a typed arrival that isn't a time, or is later than now, says so and saves nothing", async ({ signedIn, api }) => {
+  api.events.push(started("8:10", 50));
+  await signedIn.goto("/organizer.html");
+  await signedIn.getByRole("button", { name: "Dana Price" }).click();
+  const field = signedIn.getByLabel("Arrival", { exact: true });
+  const count = api.events.length;
+  await field.fill("soon");
+  await signedIn.getByRole("button", { name: "Save arrival" }).click();
+  await expect(signedIn.locator("#everyone")).toContainText("Type the arrival time like 9:50:00.");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toHaveValue("soon");
+  await field.fill(typed(Date.now() + 30 * 60_000));
+  await field.press("Enter");
+  await expect(signedIn.locator("#everyone")).toContainText("That's later than now.");
+  await field.press("Escape");
+  await expect(signedIn.getByRole("button", { name: "Dana Price" })).toBeFocused();
+  await signedIn.waitForTimeout(500);
+  expect(api.events.length).toBe(count);
+});
+
+test("Enter in the start field asks first about a far-off time, then saves and closes", async ({ signedIn, api }) => {
+  api.events.push(started("7:15", 30));
+  await signedIn.goto("/organizer.html");
+  await signedIn.getByRole("button", { name: "Change start time" }).click();
+  await signedIn.getByLabel("Start time for the 7:15 flight").fill("1:00:00 am");
+  await signedIn.getByLabel("Start time for the 7:15 flight").press("Enter");
+  const useIt = signedIn.getByRole("button", { name: "Use it" });
+  await expect(useIt).toBeFocused();
+  await useIt.click();
+  await expect(signedIn.locator("#flights")).toContainText("Started at 1:00:00");
+  await expect(signedIn.getByRole("button", { name: "Change start time" })).toBeFocused();
+  await expect(signedIn.getByLabel("Start time for the 7:15 flight")).toHaveCount(0);
+});

@@ -192,7 +192,7 @@ button.row:active:not(:disabled) { background: var(--rule); }
 }
 .time-entry:has(.time-input:focus) .caret { display: inline-block; }
 .time-entry:has(.time-input:focus-visible) { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
-.has-error .time-entry { border-color: var(--danger); box-shadow: inset 0 0 0 var(--rule-width) var(--danger); }
+.has-error :is(.time-entry, .text-input) { border-color: var(--danger); box-shadow: inset 0 0 0 var(--rule-width) var(--danger); }
 
 /* ---------- Station choice (start page) ---------- */
 /* A legend ignores its own top margin, so the fieldset carries the gap below the top bar. */
@@ -273,6 +273,10 @@ table.data { width: 100%; border-collapse: collapse; white-space: nowrap; }
 .data td.strong { font-weight: var(--weight-strong); }
 .data .pending { color: var(--ink-muted); }
 .data abbr[title] { text-decoration: none; }
+/* Results headers sort the tables: they look like plain headers, and the sorted one is darker with an arrow. */
+.sort-button { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: top; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.data th[aria-sort] { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .sort-button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: var(--space-1); } }
 /* Results tables share fixed column widths so the two tables line up. */
 /* Never narrower than on a laptop, so a phone scrolls the table sideways instead of squeezing the names to nothing. */
 .data.fixed { table-layout: fixed; min-width: calc(var(--measure-results) - 2 * var(--space-5)); }

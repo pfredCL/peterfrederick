@@ -251,13 +251,16 @@ Wrong PIN: "That PIN didn't work. Check it with the race organizer."
   repeated number or an unreadable flight; events for a deleted competitor. Empty state: "Nothing needs
   attention."
 - **Everyone**: number, name, flight, status (Not started, On the erg, On the run, In the stadium,
-  Finished), erg, run, stadium, total. Clicking a row opens it in place to correct the erg time, change or
-  remove the arrival or finish name, or delete a time.
+  Finished), erg, run, stadium, total. Clicking a row opens it in place to correct the erg time, type an
+  arrival or finish time (to fill in a missed one or correct one), remove the arrival or finish name, or
+  delete a time.
 - No "add person": competitors are added in the Sheet.
 
 ### Results (`results.html`, laptop, built to be screenshotted)
 "RBC Tri-Wrathlon 2026", "Saturday, December 5", the finisher count, the **Overall** table, then
-**Non-traditional** with the footnote. During the race it shows finishers so far.
+**Non-traditional** with the footnote. During the race it shows finishers so far. Every column header sorts
+both tables (click again to reverse); the default is total, fastest first. Places don't change with the sort,
+and non-traditional finishers stay in their own table below whatever the sort.
 
 ### States on every screen
 
@@ -330,6 +333,20 @@ These replace the "warm neutrals" and "printed-results paper" above. Chosen from
 - **American English throughout the site:** organizer (the page is now `organizer.html`; `organiser.html`
   only forwards there, for old bookmarks), color, gray, center. The date reads "Saturday, December 5", and the
   results line is "Saturday, December 5 · 11 finishers" (a comma there would read as a list of numbers).
+
+### Decision, 5 December 2026 (race day)
+
+- **Arrival and finish can be typed on the organizer page.** A competitor came into the stadium the wrong way
+  and missed the entrance, and with no arrival there is no run, stadium or total. Each open row now has an
+  Arrival and a Finish field (a time of day, like 9:50:00, on the flight's start day). Saving voids the
+  recorded tap, if any, and adds a new tap at that time named for the competitor, so the phones and the
+  Sheet need no change. Saving the time already shown, to the second, changes nothing, so the recorded
+  tenths stay. A time that isn't a time, or is later than now, is refused with a message.
+- **Enter in a typed field no longer presses the button focus moves to.** Before, Enter on a start time far
+  from schedule went straight past "Use it anyway?".
+- **Results sort by any column.** Headers are buttons that look like plain headers; the sorted one is darker
+  with an arrow (on its outer edge, so right-aligned labels still line up with the times). Both tables
+  share one sort, so non-traditional times are always below the overall table, under their own heading.
 
 ## 10. Testing
 
